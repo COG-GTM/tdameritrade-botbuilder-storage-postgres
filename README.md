@@ -70,7 +70,7 @@ Run these from the root of a clone of this repo, with Node 12.22.x active and a 
 1. Run the unit and integration tests, passing the password through `PGPASSWORD` since the test URI has no credentials (`read` prompts for it so it stays out of your shell history):
 
     ```bash
-    read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
+    IFS= read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
     npx nyc mocha test/unit
     npx nyc mocha test/integration
     ```

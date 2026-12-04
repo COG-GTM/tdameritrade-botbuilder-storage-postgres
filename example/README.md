@@ -29,7 +29,7 @@ You need to acces to a postgres server and the url/credentials. Postgres can als
 
   Start the bot (it listens on port 5000, or on `PORT` if set)
   ```
-  read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
+  IFS= read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
   node app
   ```
 

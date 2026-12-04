@@ -47,10 +47,10 @@ Unit tests are written in pure JavaScript. The npm `test:unit` script executes `
 
 ### Code Coverage
 
-`npm run cover` currently stops at the build error described above (and its last step, `start /max`, only works on Windows). After `npm run build`, with the test database set up and `PGPASSWORD` exported, run the same steps directly:
+`npm run cover` currently stops at the build error described above (and its last step, `start /max`, only works on Windows). After `npm run build`, with the test database set up and `PGPASSWORD` exported, collect coverage for the unit and integration tests directly:
 
 ```bash
-npx nyc mocha test/unit
+npx nyc mocha test/unit test/integration
 npx nyc report --reporter html
 ```
 
@@ -89,7 +89,7 @@ Once you have postgres running, create a login role for your OS user (`createuse
 ```bash
 sudo -u postgres createuser --pwprompt "$USER"
 sudo -u postgres createdb -O "$USER" botbuilderPostgresTestDb
-read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
+IFS= read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
 npx nyc mocha test/integration
 ```
 
