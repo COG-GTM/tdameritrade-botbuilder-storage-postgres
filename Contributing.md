@@ -22,11 +22,14 @@ Pull the code from the repo:
 git clone https://github.com/TDAmeritrade/botbuilder-storage-postgres.git
 ```
 
-Install packages
+Install packages and build (use Node 12; see [Local development](README.md#local-development) in the README for why)
 
 ```bash
 npm install
+npm run build
 ```
+
+`npm run build` currently exits with code 2 on TypeScript errors in `node_modules/sequelize/types`, but still writes `lib/`. The `test:unit` and `test:integration` scripts stop at that error, so run the `npx` commands below instead.
 
 > Note: You do not need TypeScript installed globally. The project installs the TypeScript compiler locally and uses it in the build process.
 
@@ -35,8 +38,10 @@ npm install
 Run all unit tests
 
 ```bash
-npm run test:unit
+PGPASSWORD='choose-a-local-password' npx nyc mocha test/unit
 ```
+
+The unit tests also connect to the local test database, so set up the role and database described under [Integration Testing](#integration-testing) first.
 
 Unit tests are written in pure JavaScript. The npm `test:unit` script executes `tsc` then invokes [`nyc`](https://github.com/istanbuljs/nyc)
 
@@ -81,10 +86,12 @@ If your computer is already running a postgres server instance, you would need t
 
 > Please don't modify the `settings` object in the integration tests. Our automated builds will fail and cause your PR to be rejected.
 
-Once you have postgres running, ensure all integration tests pass:
+Once you have postgres running, create a login role for your OS user and the test database, then run the integration tests with the role's password in `PGPASSWORD` (the hard-coded URI has no credentials):
 
 ```bash
-npm run test:integration
+sudo -u postgres psql -c "CREATE ROLE \"$USER\" LOGIN PASSWORD 'choose-a-local-password';"
+sudo -u postgres createdb -O "$USER" botbuilderPostgresTestDb
+PGPASSWORD='choose-a-local-password' npx nyc mocha test/integration
 ```
 
 ## Pull Request Preparation
