@@ -11,7 +11,7 @@ For more information about the botbuilder community, please visit [the botbuilde
 
 ## Requirements
 
--   [NodeJS](https://nodejs.org/en/) 12.x to install dependencies, build and run tests (verified on 12.22.12). Node 10 cannot load some of the current transitive dependencies, and on Node 14 and later the pinned `pg` 7.x client never connects, so requests and tests time out.
+-   [NodeJS](https://nodejs.org/en/) 12.22.x (the latest 12.x release) to install dependencies, build and run tests. Earlier 12.x releases fail with `Error: Not supported` when mocha loads. Node 10 cannot load some of the current transitive dependencies, and on Node 14 and later the pinned `pg` 7.x client never connects, so requests and tests time out.
 -   A Postgres server and a role that can log in to it with a password (see [Local development](#local-development)).
 
 ## Installation
@@ -49,7 +49,7 @@ For information about the types expected and returned with each method, please c
 
 ## Local development
 
-Run these from the root of a clone of this repo, with Node 12 active and a local Postgres server running.
+Run these from the root of a clone of this repo, with Node 12.22.x active and a local Postgres server running.
 
 1. Install dependencies and build:
 
@@ -60,17 +60,17 @@ Run these from the root of a clone of this repo, with Node 12 active and a local
 
     `npm run build` prints TypeScript errors from `node_modules/sequelize/types` and exits with code 2, because TypeScript 3.6 cannot parse the current Sequelize type definitions. It still writes `lib/PostgresStorage.js`, which is all the tests and the example need. Because `npm run test:unit` and `npm run test:integration` start with `npm run build &&`, they stop at that error, so run the test commands below directly.
 
-1. Create a Postgres role for your OS user and the test database. Both the unit and the integration tests connect to `postgresql://localhost:5432/botbuilderPostgresTestDb`. Pick your own local password:
+1. Create a Postgres role for your OS user and the test database. Both the unit and the integration tests connect to `postgresql://localhost:5432/botbuilderPostgresTestDb`. `createuser` prompts for a password; choose your own:
 
     ```bash
-    sudo -u postgres psql -c "CREATE ROLE \"$USER\" LOGIN PASSWORD 'choose-a-local-password';"
+    sudo -u postgres createuser --pwprompt "$USER"
     sudo -u postgres createdb -O "$USER" botbuilderPostgresTestDb
     ```
 
-1. Run the unit and integration tests, passing the password through `PGPASSWORD` since the test URI has no credentials:
+1. Run the unit and integration tests, passing the password through `PGPASSWORD` since the test URI has no credentials (`read` prompts for it so it stays out of your shell history):
 
     ```bash
-    export PGPASSWORD='choose-a-local-password'
+    read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
     npx nyc mocha test/unit
     npx nyc mocha test/integration
     ```

@@ -22,7 +22,7 @@ Pull the code from the repo:
 git clone https://github.com/TDAmeritrade/botbuilder-storage-postgres.git
 ```
 
-Install packages and build (use Node 12; see [Local development](README.md#local-development) in the README for why)
+Install packages and build (use Node 12.22.x; see [Local development](README.md#local-development) in the README for why)
 
 ```bash
 npm install
@@ -38,25 +38,23 @@ npm run build
 Run all unit tests
 
 ```bash
-PGPASSWORD='choose-a-local-password' npx nyc mocha test/unit
+npx nyc mocha test/unit
 ```
 
-The unit tests also connect to the local test database, so set up the role and database described under [Integration Testing](#integration-testing) first.
+The unit tests also connect to the local test database, so set up the role and database and export `PGPASSWORD` as described under [Integration Testing](#integration-testing) first.
 
 Unit tests are written in pure JavaScript. The npm `test:unit` script executes `tsc` then invokes [`nyc`](https://github.com/istanbuljs/nyc)
 
 ### Code Coverage
 
+`npm run cover` currently stops at the build error described above (and its last step, `start /max`, only works on Windows). After `npm run build`, with the test database set up and `PGPASSWORD` exported, run the same steps directly:
+
 ```bash
-npm run cover
+npx nyc mocha test/unit
+npx nyc report --reporter html
 ```
 
-There is no need to execute 'npm run test:unit' before code coverage. The cover command performs the following:
-
--   Builds via the TypeScript compiler (`tsc`).
--   Runs run unit tests.
--   Creates an html report in the cover folder.
--   Opens a browser window with html report.
+The HTML report is written to `coverage/index.html`.
 
 ### Integration Testing
 
@@ -86,12 +84,13 @@ If your computer is already running a postgres server instance, you would need t
 
 > Please don't modify the `settings` object in the integration tests. Our automated builds will fail and cause your PR to be rejected.
 
-Once you have postgres running, create a login role for your OS user and the test database, then run the integration tests with the role's password in `PGPASSWORD` (the hard-coded URI has no credentials):
+Once you have postgres running, create a login role for your OS user (`createuser` prompts for a password) and the test database, then run the integration tests with that password in `PGPASSWORD` (the hard-coded URI has no credentials):
 
 ```bash
-sudo -u postgres psql -c "CREATE ROLE \"$USER\" LOGIN PASSWORD 'choose-a-local-password';"
+sudo -u postgres createuser --pwprompt "$USER"
 sudo -u postgres createdb -O "$USER" botbuilderPostgresTestDb
-PGPASSWORD='choose-a-local-password' npx nyc mocha test/integration
+read -rs -p 'Postgres password: ' PGPASSWORD && export PGPASSWORD
+npx nyc mocha test/integration
 ```
 
 ## Pull Request Preparation
