@@ -23,12 +23,23 @@ npm install botbuilder-storage-postgres
 ## Sample Usage
 
 ```JavaScript
+const { PostgresStorage } = require("botbuilder-storage-postgres");
+const { ConversationState } = require("botbuilder");
+
 const postgresStorage = new PostgresStorage({
   uri : process.env.POSTGRES_URI
 });
 
 const conversationState = new ConversationState(postgresStorage);
 ```
+
+`PostgresStorage` is a named export, so import it with destructuring as shown: `const PostgresStorage = require("botbuilder-storage-postgres")` gives the module object and `new PostgresStorage(...)` fails with `TypeError: PostgresStorage is not a constructor`. The table is created when the storage first connects: on `await postgresStorage.connect()` if you call it, otherwise on the first read, write or delete with at least one key.
+
+> **Node version for an app that uses the published package:** `npm install botbuilder-storage-postgres` (1.1.3) pulls in the latest `botbuilder` 4.x, which does not load on older Node versions (on Node 10 and 12 `require("botbuilder")` fails with `SyntaxError: Unexpected token ?`), and the package's own `pg` 7.x client never connects on Node 14 or later, so reads and writes never complete (a short script exits with no output). To use the sample above, run Node 24 (Active LTS) and add `botbuilder` (which the sample requires) and `pg` 8 to your app; with npm's default install layout Sequelize then uses `pg` 8:
+>
+> ```bash
+> npm install botbuilder-storage-postgres botbuilder pg@8
+> ```
 
 Where `POSTGRES_URI` is set in `.env` or your secrets store of choice according to LibPQ Connection String standards. E.g.
 
@@ -38,7 +49,7 @@ Where `POSTGRES_URI` is set in `.env` or your secrets store of choice according 
 
 ### Methods
 
-The `conversationState` declared above would have three methods attached: 
+The `postgresStorage` declared above implements the Bot Framework `Storage` interface with three methods (`ConversationState` and `UserState` call them for you from `load`, `saveChanges` and `delete(context)`; `conversationState` has no `read` or `write`, and its own `delete(context)` takes a turn context, not keys):
 * [read](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L102). Signature: `async read(stateKeys: string[]): Promise<StoreItems>`
 * [write](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L117). Signature: `async write(changes: StoreItems): Promise<void>`
 * [delete](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L156). Signature: `async delete(keys: string[]): Promise<void>`
