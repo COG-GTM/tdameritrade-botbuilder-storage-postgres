@@ -33,9 +33,9 @@ const postgresStorage = new PostgresStorage({
 const conversationState = new ConversationState(postgresStorage);
 ```
 
-`PostgresStorage` is a named export, so import it with destructuring as shown: `const PostgresStorage = require("botbuilder-storage-postgres")` gives the module object and `new PostgresStorage(...)` fails with `TypeError: PostgresStorage is not a constructor`. The table is created on the first read or write.
+`PostgresStorage` is a named export, so import it with destructuring as shown: `const PostgresStorage = require("botbuilder-storage-postgres")` gives the module object and `new PostgresStorage(...)` fails with `TypeError: PostgresStorage is not a constructor`. The table is created when the storage first connects, which happens on the first read, write or delete with at least one key.
 
-> **Node version for a new install:** `npm install botbuilder-storage-postgres` (1.1.3) pulls in the latest `botbuilder` 4.x, which only loads on Node 14 or later (on Node 10 and 12 `require("botbuilder")` fails with `SyntaxError: Unexpected token ?`), and the package's own `pg` 7.x client never connects on Node 14 or later, so reads and writes hang. To use the sample above, run Node 20 and add `pg` 8 to your app, which Sequelize then uses instead:
+> **Node version for a new install:** the Node version under [Requirements](#requirements) is for building and testing this repo. For an app that uses the published package, note that `npm install botbuilder-storage-postgres` (1.1.3) pulls in the latest `botbuilder` 4.x, which only loads on Node 14 or later (on Node 10 and 12 `require("botbuilder")` fails with `SyntaxError: Unexpected token ?`), and the package's own `pg` 7.x client never connects on Node 14 or later, so reads and writes never complete (a short script exits with no output). To use the sample above, run Node 24 (Active LTS) and add `pg` 8 to your app, which Sequelize then uses instead:
 >
 > ```bash
 > npm install botbuilder-storage-postgres pg@8
