@@ -49,7 +49,7 @@ Where `POSTGRES_URI` is set in `.env` or your secrets store of choice according 
 
 ### Methods
 
-The `postgresStorage` declared above implements the Bot Framework `Storage` interface with three methods (`ConversationState` and `UserState` call them for you when you load and save state; they are not methods of `conversationState`):
+The `postgresStorage` declared above implements the Bot Framework `Storage` interface with three methods (`ConversationState` and `UserState` call them for you from `load`, `saveChanges` and `delete(context)`; they are not methods of `conversationState`):
 * [read](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L102). Signature: `async read(stateKeys: string[]): Promise<StoreItems>`
 * [write](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L117). Signature: `async write(changes: StoreItems): Promise<void>`
 * [delete](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L156). Signature: `async delete(keys: string[]): Promise<void>`
