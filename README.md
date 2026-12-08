@@ -23,12 +23,23 @@ npm install botbuilder-storage-postgres
 ## Sample Usage
 
 ```JavaScript
+const { PostgresStorage } = require("botbuilder-storage-postgres");
+const { ConversationState } = require("botbuilder");
+
 const postgresStorage = new PostgresStorage({
   uri : process.env.POSTGRES_URI
 });
 
 const conversationState = new ConversationState(postgresStorage);
 ```
+
+`PostgresStorage` is a named export, so import it with destructuring as shown: `const PostgresStorage = require("botbuilder-storage-postgres")` gives the module object and `new PostgresStorage(...)` fails with `TypeError: PostgresStorage is not a constructor`. The table is created on the first read or write.
+
+> **Node version for a new install:** `npm install botbuilder-storage-postgres` (1.1.3) pulls in the latest `botbuilder` 4.x, which only loads on Node 14 or later (on Node 10 and 12 `require("botbuilder")` fails with `SyntaxError: Unexpected token ?`), and the package's own `pg` 7.x client never connects on Node 14 or later, so reads and writes hang. To use the sample above, run Node 20 and add `pg` 8 to your app, which Sequelize then uses instead:
+>
+> ```bash
+> npm install botbuilder-storage-postgres pg@8
+> ```
 
 Where `POSTGRES_URI` is set in `.env` or your secrets store of choice according to LibPQ Connection String standards. E.g.
 
@@ -38,7 +49,7 @@ Where `POSTGRES_URI` is set in `.env` or your secrets store of choice according 
 
 ### Methods
 
-The `conversationState` declared above would have three methods attached: 
+The `postgresStorage` declared above implements the Bot Framework `Storage` interface with three methods (`ConversationState` and `UserState` call them for you when you load and save state; they are not methods of `conversationState`):
 * [read](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L102). Signature: `async read(stateKeys: string[]): Promise<StoreItems>`
 * [write](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L117). Signature: `async write(changes: StoreItems): Promise<void>`
 * [delete](https://github.com/TDAmeritrade/botbuilder-storage-postgres/blob/99e3cb39e27abf18c2e187ee572652a80e99862d/src/PostgresStorage.ts#L156). Signature: `async delete(keys: string[]): Promise<void>`
